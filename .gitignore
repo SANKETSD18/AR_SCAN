@@ -30,8 +30,11 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# Environment files
+.env
 .env*.local
+.env.production
+.env.staging
 
 # typescript
 *.tsbuildinfo
@@ -39,3 +42,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Raw source assets folder
+_source_assets/
+
+# Large media assets (bundled target image and video)
+assets/target-image.png
+assets/frame-video.mp4
+assets/*.mp4
+assets/*.MP4
