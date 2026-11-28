@@ -9,9 +9,9 @@ interface ScanOverlayProps {
 }
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-// Calculate a 3:4 portrait viewfinder frame on the screen
-const FRAME_WIDTH = SCREEN_WIDTH * 0.72;
-const FRAME_HEIGHT = FRAME_WIDTH * (1448 / 1086); // exact 4:3 image aspect ratio
+// Calculate exact 9:16 portrait viewfinder frame on the screen
+const FRAME_WIDTH = SCREEN_WIDTH * 0.65;
+const FRAME_HEIGHT = FRAME_WIDTH * (16 / 9); // exact 9:16 aspect ratio
 
 const ScanOverlay: React.FC<ScanOverlayProps> = ({ isTracking, debugInfo, onReset }) => {
   return (
@@ -30,11 +30,11 @@ const ScanOverlay: React.FC<ScanOverlayProps> = ({ isTracking, debugInfo, onRese
           <Text style={styles.debugRow}>Status: <Text style={styles.debugValue}>{debugInfo?.status || 'SEARCHING'}</Text></Text>
           <Text style={styles.debugRow}>Distance: <Text style={styles.debugValue}>{debugInfo?.distance || '--'}</Text></Text>
           <Text style={styles.debugRow}>Anchor Pos: <Text style={styles.debugValue}>{debugInfo?.position || '--'}</Text></Text>
-          <Text style={styles.debugRow}>Target Aspect: <Text style={styles.debugValue}>3:4 (1086 x 1448)</Text></Text>
+          <Text style={styles.debugRow}>Format: <Text style={styles.debugValue}>9:16 Portrait Cinema</Text></Text>
         </View>
       </View>
 
-      {/* Center Guided Framing Box (Reticle / Viewfinder) */}
+      {/* Center Guided 9:16 Framing Box (Reticle / Viewfinder) */}
       {!isTracking && (
         <View style={styles.centerContainer} pointerEvents="none">
           <View style={[styles.reticleBox, { width: FRAME_WIDTH, height: FRAME_HEIGHT }]}>
@@ -44,7 +44,7 @@ const ScanOverlay: React.FC<ScanOverlayProps> = ({ isTracking, debugInfo, onRese
             <View style={[styles.corner, styles.bottomLeft]} />
             <View style={[styles.corner, styles.bottomRight]} />
 
-            <Text style={styles.reticleHint}>Fit photo inside this box</Text>
+            <Text style={styles.reticleHint}>Fit 9:16 Frame inside</Text>
           </View>
         </View>
       )}

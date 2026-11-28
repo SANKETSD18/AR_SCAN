@@ -55,7 +55,6 @@ const ARFrameScene: React.FC<ARFrameSceneProps> = ({ onTrackingUpdate }) => {
       trackingMethod: anchor?.trackingMethod || 'tracking',
     };
 
-    console.log('🎯 Anchor Found:', JSON.stringify(anchor));
     setIsDetected(true);
     onTrackingUpdate?.(true, debugInfo);
   }, [onTrackingUpdate]);
@@ -108,14 +107,16 @@ const ARFrameScene: React.FC<ARFrameSceneProps> = ({ onTrackingUpdate }) => {
       >
         {/*
           X-rotation -90 lays video flat onto the image marker plane.
-          scale applies metric width & height (aspect ratio ~1.33: 1086x1448)
+          Explicit width & height in meters with scale 1,1,1 for exact geometry!
         */}
         <ViroNode position={[0, 0, 0]} rotation={[-90, 0, 0]}>
           <ViroVideo
             source={FRAME_VIDEO_ASSET}
             loop={true}
             paused={!isDetected}
-            scale={[VIDEO_WIDTH, VIDEO_HEIGHT, 1]}
+            width={VIDEO_WIDTH}
+            height={VIDEO_HEIGHT}
+            scale={[1, 1, 1]}
             position={[0, 0, 0]}
           />
         </ViroNode>

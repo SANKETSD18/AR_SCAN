@@ -2,25 +2,23 @@
  * ====================================================================
  * AR ASSETS CONFIGURATION
  * ====================================================================
- * Jab bhi kisi naye PC par build karein ya naye target image/video lagayein,
- * sirf is file mein path ya file ka naam update karein.
- * 
- * NOTE: Metro Bundler ke rule ke mutabik local assets require() se aate hain.
+ * Photo and Video both unified to 9:16 / 16:9 Cinema Aspect Ratio!
  */
 
-// 1. Target Image (Jo photo frame mein scan karni hai)
+// 1. Target Image (Photo in frame)
 export const TARGET_IMAGE_ASSET = require('../assets/target-image.png');
 
-// 2. AR Video (Jo photo scan hone par play hogi)
+// 2. AR Video (Overlay video)
 export const FRAME_VIDEO_ASSET = require('../assets/frame-video.mp4');
 
 // 3. Physical Measurements & Calibration (in meters)
-// Frame ki real-world width (left to right in meters, e.g. 0.14 = 14 cm)
+// Frame width in meters (e.g., 0.14 = 14 cm)
 export const TARGET_PHYSICAL_WIDTH = 0.14;
 
-// Target image actual aspect ratio (Height / Width = 1448 / 1086 = 1.3333 ~ 4:3)
-export const TARGET_ASPECT_RATIO = 1448 / 1086;
+// 16:9 Portrait Aspect Ratio (Height / Width = 16 / 9 = 1.777)
+// Ab photo tracking plane aur video dono EXACT 9:16 ratio par hain!
+export const RATIO_9_16 = 16 / 9;
 
-// Video scale dimensions in meters (matches photo 1:1)
+// Width & Height match 1:1 on 9:16
 export const VIDEO_WIDTH = TARGET_PHYSICAL_WIDTH;
-export const VIDEO_HEIGHT = TARGET_PHYSICAL_WIDTH * TARGET_ASPECT_RATIO;
+export const VIDEO_HEIGHT = TARGET_PHYSICAL_WIDTH * RATIO_9_16; // 0.248m
