@@ -1,17 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Platform, View, StyleSheet } from 'react-native';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { ViroARSceneNavigator } from '@reactvision/react-viro';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import ARFrameScene, { TrackingDebugInfo } from './src/scenes/ARFrameScene';
+import ARFrameScene from './src/scenes/ARFrameScene';
+import FullscreenVideoPlayer from './src/components/FullscreenVideoPlayer';
 import ScanOverlay from './src/components/ScanOverlay';
 
 export default function App() {
-  const [isTracking, setIsTracking] = useState(false);
-  const [debugInfo, setDebugInfo] = useState<TrackingDebugInfo | undefined>();
-  const [sceneKey, setSceneKey] = useState(0);
+  const [hasScanned, setHasScanned] = useState(false);
 
-  // Strict Portrait Lock
   useEffect(() => {
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.PORTRAIT_UP
@@ -20,35 +19,37 @@ export default function App() {
     });
   }, []);
 
-  const handleTrackingUpdate = useCallback((tracking: boolean, info?: TrackingDebugInfo) => {
-    setIsTracking(tracking);
-    if (info) {
-      setDebugInfo(info);
-    }
+  const handleTargetFound = useCallback(() => {
+    setHasScanned(true);
   }, []);
 
   const handleReset = useCallback(() => {
-    setIsTracking(false);
-    setDebugInfo(undefined);
-    setSceneKey((prev) => prev + 1);
+    setHasScanned(false);
   }, []);
+
+  const renderARScene = useCallback(
+    () => <ARFrameScene onTargetFound={handleTargetFound} />,
+    [handleTargetFound]
+  );
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
-      <ViroARSceneNavigator
-        key={sceneKey}
-        autofocus={true}
-        initialScene={{
-          scene: () => <ARFrameScene onTrackingUpdate={handleTrackingUpdate} />,
-        }}
-        style={styles.arView}
-      />
-      <ScanOverlay
-        isTracking={isTracking}
-        debugInfo={debugInfo}
-        onReset={handleReset}
-      />
+      <StatusBar style="light" hidden={hasScanned} />
+      {Platform.OS === 'android' && (
+        <NavigationBar style="light" hidden={hasScanned} />
+      )}
+      {hasScanned ? (
+        <FullscreenVideoPlayer onScanAgain={handleReset} />
+      ) : (
+        <>
+          <ViroARSceneNavigator
+            autofocus
+            initialScene={{ scene: renderARScene }}
+            style={styles.arView}
+          />
+          <ScanOverlay />
+        </>
+      )}
     </View>
   );
 }

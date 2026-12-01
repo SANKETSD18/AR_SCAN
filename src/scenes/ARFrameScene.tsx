@@ -1,21 +1,11 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import {
   ViroARScene,
   ViroARImageMarker,
   ViroARTrackingTargets,
-  ViroVideo,
-  ViroNode,
-  ViroAmbientLight,
 } from '@reactvision/react-viro';
-import {
-  TARGET_PHYSICAL_WIDTH,
-  VIDEO_WIDTH,
-  VIDEO_HEIGHT,
-  TARGET_IMAGE_ASSET,
-  FRAME_VIDEO_ASSET,
-} from '../arConfig';
+import { TARGET_IMAGE_ASSET, TARGET_PHYSICAL_WIDTH } from '../arConfig';
 
-// Target registration
 ViroARTrackingTargets.createTargets({
   frameTarget: {
     source: TARGET_IMAGE_ASSET,
@@ -24,105 +14,33 @@ ViroARTrackingTargets.createTargets({
   },
 });
 
-export interface TrackingDebugInfo {
-  status: string;
-  distance: string;
-  position: string;
-  trackingMethod: string;
-}
-
 interface ARFrameSceneProps {
-  onTrackingUpdate?: (isTracking: boolean, debugInfo?: TrackingDebugInfo) => void;
+  onTargetFound: () => void;
 }
 
-const ARFrameScene: React.FC<ARFrameSceneProps> = ({ onTrackingUpdate }) => {
-  const [isDetected, setIsDetected] = useState(false);
-  const anchorLostTimer = useRef<any>(null);
+export default function ARFrameScene({ onTargetFound }: ARFrameSceneProps) {
+  const hasDetected = useRef(false);
 
-  const handleAnchorFound = useCallback((anchor: any) => {
-    if (anchorLostTimer.current) {
-      clearTimeout(anchorLostTimer.current);
-      anchorLostTimer.current = null;
-    }
-
-    const pos = anchor?.position || [0, 0, 0];
-    const dist = Math.sqrt(pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]).toFixed(2);
-
-    const debugInfo: TrackingDebugInfo = {
-      status: 'LOCKED',
-      distance: `${dist}m`,
-      position: `X:${pos[0].toFixed(2)} Y:${pos[1].toFixed(2)} Z:${pos[2].toFixed(2)}`,
-      trackingMethod: anchor?.trackingMethod || 'tracking',
+  useEffect(() => {
+    hasDetected.current = false;
+    return () => {
+      // Ignore native callbacks arriving after the scanner has closed.
+      hasDetected.current = true;
     };
+  }, []);
 
-    setIsDetected(true);
-    onTrackingUpdate?.(true, debugInfo);
-  }, [onTrackingUpdate]);
-
-  const handleAnchorUpdated = useCallback((anchor: any) => {
-    if (anchorLostTimer.current) {
-      clearTimeout(anchorLostTimer.current);
-      anchorLostTimer.current = null;
+  const handleAnchorFound = useCallback(() => {
+    if (hasDetected.current) {
+      return;
     }
 
-    const pos = anchor?.position || [0, 0, 0];
-    const dist = Math.sqrt(pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]).toFixed(2);
-
-    const debugInfo: TrackingDebugInfo = {
-      status: 'TRACKING',
-      distance: `${dist}m`,
-      position: `X:${pos[0].toFixed(2)} Y:${pos[1].toFixed(2)} Z:${pos[2].toFixed(2)}`,
-      trackingMethod: anchor?.trackingMethod || 'tracking',
-    };
-
-    setIsDetected(true);
-    onTrackingUpdate?.(true, debugInfo);
-  }, [onTrackingUpdate]);
-
-  const handleAnchorRemoved = useCallback(() => {
-    if (anchorLostTimer.current) {
-      clearTimeout(anchorLostTimer.current);
-    }
-
-    anchorLostTimer.current = setTimeout(() => {
-      setIsDetected(false);
-      onTrackingUpdate?.(false, {
-        status: 'LOST / SEARCHING',
-        distance: '--',
-        position: '--',
-        trackingMethod: 'none',
-      });
-    }, 1500);
-  }, [onTrackingUpdate]);
+    hasDetected.current = true;
+    onTargetFound();
+  }, [onTargetFound]);
 
   return (
     <ViroARScene>
-      <ViroAmbientLight color="#ffffff" intensity={1000} />
-
-      <ViroARImageMarker
-        target="frameTarget"
-        onAnchorFound={handleAnchorFound}
-        onAnchorUpdated={handleAnchorUpdated}
-        onAnchorRemoved={handleAnchorRemoved}
-      >
-        {/*
-          X-rotation -90 lays video flat onto the image marker plane.
-          Explicit width & height in meters with scale 1,1,1 for exact geometry!
-        */}
-        <ViroNode position={[0, 0, 0]} rotation={[-90, 0, 0]}>
-          <ViroVideo
-            source={FRAME_VIDEO_ASSET}
-            loop={true}
-            paused={!isDetected}
-            width={VIDEO_WIDTH}
-            height={VIDEO_HEIGHT}
-            scale={[1, 1, 1]}
-            position={[0, 0, 0]}
-          />
-        </ViroNode>
-      </ViroARImageMarker>
+      <ViroARImageMarker target="frameTarget" onAnchorFound={handleAnchorFound} />
     </ViroARScene>
   );
-};
-
-export default ARFrameScene;
+}

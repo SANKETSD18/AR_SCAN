@@ -45,6 +45,7 @@ yarn-error.*
 
 # Raw source assets folder
 _source_assets/
+/Refrences/
 
 # Large media assets (bundled target image and video)
 assets/target-image.png

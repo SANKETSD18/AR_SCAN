@@ -1,0 +1,39 @@
+# Keep the same exclusions as .gitignore, then include the bundled test media.
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env
+.env*.local
+.env.production
+.env.staging
+*.tsbuildinfo
+/ios
+/android
+_source_assets/
+assets/target-image.png
+assets/frame-video.mp4
+assets/*.mp4
+assets/*.MP4
+
+# The original reference files duplicate the bundled media.
+/Refrences/
+.git/
+
+# These files are ignored by Git but are required in a native build.
+!assets/target-image.png
+!assets/frame-video.mp4

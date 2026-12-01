@@ -29,7 +29,9 @@
       [
         "@reactvision/react-viro",
         {
-          "androidXrMode": ["AR"]
+          "androidXrMode": [
+            "AR"
+          ]
         }
       ],
       [
@@ -37,7 +39,8 @@
         {
           "initialOrientation": "PORTRAIT"
         }
-      ]
+      ],
+      "expo-video"
     ]
   }
 }
